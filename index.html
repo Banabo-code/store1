@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>栖木家居 | 家具售卖网站</title>
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" v-cloak>
+      <header class="site-header">
+        <a class="brand" href="#home" aria-label="栖木家居首页">
+          <span class="brand-mark">Q</span>
+          <span>栖木家居</span>
+        </a>
+
+        <nav class="nav-links" aria-label="主导航">
+          <a v-for="item in navItems" :key="item.href" :href="item.href">{{ item.label }}</a>
+        </nav>
+
+        <button class="cart-button" type="button" aria-label="购物车">
+          <span>购物车</span>
+          <strong>{{ cartCount }}</strong>
+        </button>
+      </header>
+
+      <main>
+        <section id="home" class="hero">
+          <div class="slider" @mouseenter="pauseSlider" @mouseleave="startSlider">
+            <article
+              v-for="(slide, index) in slides"
+              :key="slide.title"
+              class="slide"
+              :class="{ active: currentSlide === index }"
+              :style="{ backgroundImage: `linear-gradient(90deg, rgba(19, 30, 27, .84), rgba(19, 30, 27, .24)), url(${slide.image})` }"
+            >
+              <div class="slide-content">
+                <p>{{ slide.kicker }}</p>
+                <h1>{{ slide.title }}</h1>
+                <span>{{ slide.text }}</span>
+                <a class="primary-link" href="#products">立即选购</a>
+              </div>
+            </article>
+
+            <button class="slider-control prev" type="button" @click="prevSlide" aria-label="上一张">‹</button>
+            <button class="slider-control next" type="button" @click="nextSlide" aria-label="下一张">›</button>
+
+            <div class="slider-dots" aria-label="轮播图分页">
+              <button
+                v-for="(_, index) in slides"
+                :key="index"
+                type="button"
+                :class="{ active: currentSlide === index }"
+                @click="goToSlide(index)"
+                :aria-label="`切换到第 ${index + 1} 张`"
+              ></button>
+            </div>
+          </div>
+        </section>
+
+        <section id="categories" class="section category-band">
+          <div class="section-heading">
+            <p>精选空间</p>
+            <h2>让每个房间都有舒服的秩序</h2>
+          </div>
+          <div class="category-grid">
+            <a v-for="category in categories" :key="category.name" class="category-tile" href="#products">
+              <img :src="category.image" :alt="category.name" />
+              <span>{{ category.name }}</span>
+            </a>
+          </div>
+        </section>
+
+        <section id="products" class="section">
+          <div class="section-heading">
+            <p>热卖单品</p>
+            <h2>从沙发到餐桌，一站配齐理想家</h2>
+          </div>
+
+          <div class="product-grid">
+            <article v-for="product in products" :key="product.name" class="product-card">
+              <div class="product-image">
+                <img :src="product.image" :alt="product.name" />
+                <span v-if="product.tag">{{ product.tag }}</span>
+              </div>
+              <div class="product-info">
+                <h3>{{ product.name }}</h3>
+                <p>{{ product.desc }}</p>
+                <div class="product-meta">
+                  <strong>¥{{ product.price }}</strong>
+                  <button type="button" @click="addToCart">加入购物车</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="about" class="service-band">
+          <div v-for="service in services" :key="service.title" class="service-item">
+            <strong>{{ service.title }}</strong>
+            <span>{{ service.text }}</span>
+          </div>
+        </section>
+      </main>
+
+      <footer id="contact" class="site-footer">
+        <div>
+          <h2>栖木家居</h2>
+          <p>专注现代家庭的家具搭配、送装服务与品质售后。</p>
+        </div>
+        <div class="footer-links">
+          <a href="#home">首页</a>
+          <a href="#categories">分类</a>
+          <a href="#products">商品</a>
+          <a href="#contact">联系我们</a>
+        </div>
+        <p class="copyright">© 2026 栖木家居 QiMu Furniture. All rights reserved.</p>
+      </footer>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
