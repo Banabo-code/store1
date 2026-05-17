@@ -5,11 +5,12 @@ createApp({
     return {
       currentSlide: 0,
       timer: null,
-      cartCount: 0,
+      cartItems: [],
       navItems: [
         { label: "首页", href: "#home" },
         { label: "空间分类", href: "#categories" },
         { label: "热卖商品", href: "#products" },
+        { label: "购物车", href: "#cart" },
         { label: "品牌服务", href: "#about" },
         { label: "联系", href: "#contact" }
       ],
@@ -117,6 +118,16 @@ createApp({
       ]
     };
   },
+  computed: {
+    cartCount() {
+      return this.cartItems.reduce((total, item) => total + item.quantity, 0);
+    },
+    cartSubtotal() {
+      return this.cartItems
+        .reduce((total, item) => total + this.priceNumber(item.price) * item.quantity, 0)
+        .toLocaleString("zh-CN");
+    }
+  },
   mounted() {
     this.startSlider();
   },
@@ -144,8 +155,38 @@ createApp({
       this.currentSlide = index;
       this.startSlider();
     },
-    addToCart() {
-      this.cartCount += 1;
+    priceNumber(price) {
+      return Number(String(price).replace(/,/g, ""));
+    },
+    lineTotal(item) {
+      return (this.priceNumber(item.price) * item.quantity).toLocaleString("zh-CN");
+    },
+    addToCart(product) {
+      const cartItem = this.cartItems.find((item) => item.name === product.name);
+
+      if (cartItem) {
+        cartItem.quantity += 1;
+        return;
+      }
+
+      this.cartItems.push({
+        ...product,
+        quantity: 1
+      });
+    },
+    increaseQuantity(item) {
+      item.quantity += 1;
+    },
+    decreaseQuantity(item) {
+      if (item.quantity > 1) {
+        item.quantity -= 1;
+        return;
+      }
+
+      this.removeFromCart(item);
+    },
+    removeFromCart(item) {
+      this.cartItems = this.cartItems.filter((cartItem) => cartItem.name !== item.name);
     }
   }
 }).mount("#app");
